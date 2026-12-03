@@ -1,34 +1,34 @@
 export const portfolioData = {
   site: {
-    title: '刘怡冉 · 个人简历',
-    subtitle: '产品设计 / 交互设计 / 前端开发',
-    email: 'yiranliu5@ln.hk',
-    phone: '+852 56173934',
-    location: '佛山',
+    title: 'WorkBuddy',
+    subtitle: 'Strategy • Design • Digital Products',
+    email: 'hello@workbuddy.cn',
+    phone: '+86 400-800-8888',
+    location: 'Shanghai',
     resumeLink: '#resume',
-    cvText: '查看简历'
+    cvText: 'Start a project'
   },
   nav: [
-    { label: '关于我', href: '#about' },
-    { label: '经历', href: '#resume' },
-    { label: '作品', href: '#projects' },
-    { label: '能力', href: '#skills' },
-    { label: '其他', href: '#highlights' },
-    { label: '联系', href: '#contact' }
+    { label: 'Studio', href: '#about' },
+    { label: 'Services', href: '#resume' },
+    { label: 'Work', href: '#projects' },
+    { label: 'Process', href: '#skills' },
+    { label: 'Insights', href: '#highlights' },
+    { label: 'Contact', href: '#contact' }
   ],
   hero: {
-    tag: '产品与体验设计 · 前端落地',
-    name: '刘怡冉',
-    role: '产品设计师 / 前端开发者',
+    tag: 'Creative digital studio',
+    name: 'WorkBuddy',
+    role: 'Brand systems • product strategy • web experiences',
     intro:
-      '我专注于将复杂业务需求转化为清晰、可用、可迭代的产品体验，兼具用户研究、交互设计、视觉表达与前端实现能力，能够从 0 到 1 参与完整产品流程。',
-    primaryAction: { label: '查看作品', href: '#projects' },
-    secondaryAction: { label: '联系我', href: '#contact' },
+      'We help ambitious teams turn fuzzy ideas into clear, premium digital experiences that attract attention, win trust, and keep momentum moving.',
+    primaryAction: { label: 'View work', href: '#projects' },
+    secondaryAction: { label: 'Say hello', href: '#contact' },
     stats: [
-      { value: '1+', label: '年工作经验' },
-      { value: '24', label: '个项目经验' },
-      { value: '5', label: '个行业方向' },
-      { value: '90%', label: '用户满意度' }
+      { value: '6+', label: 'years crafting' },
+      { value: '24', label: 'projects shipped' },
+      { value: '5', label: 'industries served' },
+      { value: '90%', label: 'client satisfaction' }
     ]
   },
   about: {
