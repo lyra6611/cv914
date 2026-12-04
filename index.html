@@ -1,25 +1,352 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta
-      name="description"
-      content="动态作品集网站，适合简历信息、作品展示和其他内容模块化管理。"
-    />
-    <title>作品集网站</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="./styles.css" />
-  </head>
-  <body>
-    <div id="app"></div>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-    <script type="module" src="./app.js"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="刘怡冉的海上音乐简历">
+  <title>LIU YIRAN · Ocean Piano</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="cv-wrap">
+    <aside class="panel tarot-panel" aria-label="抽牌区域">
+      <div class="tarot-grid" role="group" aria-label="选择一张牌">
+        <button class="tarot-card" type="button" data-tarot="sun" aria-label="抽取第1张牌" aria-pressed="false">
+          <span class="tarot-card-inner">
+            <span class="tarot-card-back" aria-hidden="true">
+              <svg class="tarot-card-art" viewBox="0 0 100 150">
+                <path class="art-frame" d="M16 12h68v126H16z"/>
+                <path class="art-corner" d="M20 28c0-7 4-11 11-11m38 0c7 0 11 4 11 11M20 122c0 7 4 11 11 11m38 0c7 0 11-4 11-11"/>
+                <circle class="art-star" cx="50" cy="21" r="1.7"/><circle class="art-dot" cx="25" cy="39" r="1"/><circle class="art-dot" cx="75" cy="39" r="1"/>
+                <circle class="art-detail" cx="50" cy="75" r="24"/><circle class="art-motif" cx="50" cy="75" r="16"/><circle class="art-motif" cx="50" cy="75" r="7"/>
+                <path class="art-motif" d="M50 43v11m0 42v11M18 75h11m42 0h11M27 52l8 8m30 30 8 8m0-46-8 8m-30 30-8 8"/>
+                <path class="art-detail" d="M50 58v34m-17-17h34"/>
+                <circle class="art-star" cx="50" cy="75" r="2.2"/>
+              </svg>
+              <span class="tarot-card-index">I</span>
+              <span class="tarot-card-label">太阳</span>
+            </span>
+            <span class="tarot-card-front" aria-hidden="true"><span class="tarot-glyph">☼</span><span class="tarot-name">太阳</span></span>
+          </span>
+        </button>
+        <button class="tarot-card" type="button" data-tarot="star" aria-label="抽取第2张牌" aria-pressed="false">
+          <span class="tarot-card-inner">
+            <span class="tarot-card-back" aria-hidden="true">
+              <svg class="tarot-card-art" viewBox="0 0 100 150">
+                <path class="art-frame" d="M16 12h68v126H16z"/>
+                <path class="art-corner" d="M20 28c0-7 4-11 11-11m38 0c7 0 11 4 11 11M20 122c0 7 4 11 11 11m38 0c7 0 11-4 11-11"/>
+                <circle class="art-star" cx="50" cy="21" r="1.7"/><circle class="art-dot" cx="25" cy="39" r="1"/><circle class="art-dot" cx="75" cy="39" r="1"/>
+                <ellipse class="art-detail" cx="50" cy="75" rx="26" ry="12"/><ellipse class="art-detail" cx="50" cy="75" rx="12" ry="26"/>
+                <path class="art-motif" d="m50 50 5.5 17 17-5.5L62 75l10.5 13.5L55.5 83 50 100l-5.5-17L27.5 88.5 38 75 27.5 61.5 44.5 67Z"/>
+                <circle class="art-star" cx="50" cy="75" r="2.5"/><circle class="art-star" cx="29" cy="56" r="1.5"/><circle class="art-star" cx="72" cy="96" r="1.5"/>
+              </svg>
+              <span class="tarot-card-index">II</span>
+              <span class="tarot-card-label">星星</span>
+            </span>
+            <span class="tarot-card-front" aria-hidden="true"><span class="tarot-glyph">✦</span><span class="tarot-name">星星</span></span>
+          </span>
+        </button>
+        <button class="tarot-card" type="button" data-tarot="strength" aria-label="抽取第3张牌" aria-pressed="false">
+          <span class="tarot-card-inner">
+            <span class="tarot-card-back" aria-hidden="true">
+              <svg class="tarot-card-art" viewBox="0 0 100 150">
+                <path class="art-frame" d="M16 12h68v126H16z"/>
+                <path class="art-corner" d="M20 28c0-7 4-11 11-11m38 0c7 0 11 4 11 11M20 122c0 7 4 11 11 11m38 0c7 0 11-4 11-11"/>
+                <circle class="art-star" cx="50" cy="21" r="1.7"/><circle class="art-dot" cx="25" cy="39" r="1"/><circle class="art-dot" cx="75" cy="39" r="1"/>
+                <circle class="art-detail" cx="50" cy="75" r="27"/>
+                <path class="art-motif" d="M50 94 30 76C17 63 36 48 50 62c14-14 33 1 20 14Z"/>
+                <path class="art-detail" d="M28 52c7 2 12 7 15 14m29-14c-7 2-12 7-15 14M34 99c5-5 10-7 16-7m16 7c-5-5-10-7-16-7"/>
+                <path class="art-motif" d="M50 43v10m-5-5h10M50 97v10m-5-5h10"/>
+                <circle class="art-star" cx="50" cy="75" r="2"/>
+              </svg>
+              <span class="tarot-card-index">III</span>
+              <span class="tarot-card-label">力量</span>
+            </span>
+            <span class="tarot-card-front" aria-hidden="true"><span class="tarot-glyph">♡</span><span class="tarot-name">力量</span></span>
+          </span>
+        </button>
+        <button class="tarot-card" type="button" data-tarot="wheel" aria-label="抽取第4张牌" aria-pressed="false">
+          <span class="tarot-card-inner">
+            <span class="tarot-card-back" aria-hidden="true">
+              <svg class="tarot-card-art" viewBox="0 0 100 150">
+                <path class="art-frame" d="M16 12h68v126H16z"/>
+                <path class="art-corner" d="M20 28c0-7 4-11 11-11m38 0c7 0 11 4 11 11M20 122c0 7 4 11 11 11m38 0c7 0 11-4 11-11"/>
+                <circle class="art-star" cx="50" cy="21" r="1.7"/><circle class="art-dot" cx="25" cy="39" r="1"/><circle class="art-dot" cx="75" cy="39" r="1"/>
+                <circle class="art-detail" cx="50" cy="75" r="28"/><circle class="art-motif" cx="50" cy="75" r="21"/>
+                <circle class="art-detail" cx="50" cy="75" r="13"/><circle class="art-motif" cx="50" cy="75" r="5"/>
+                <path class="art-motif" d="M50 47v9m0 38v9M22 75h9m38 0h9M30 55l7 7m26 26 7 7m0-40-7 7m-26 26-7 7"/>
+                <path class="art-detail" d="m50 62 8 13-8 13-8-13Z"/>
+                <circle class="art-star" cx="50" cy="75" r="2"/>
+              </svg>
+              <span class="tarot-card-index">IV</span>
+              <span class="tarot-card-label">命运之轮</span>
+            </span>
+            <span class="tarot-card-front" aria-hidden="true"><span class="tarot-glyph">⊙</span><span class="tarot-name">命运之轮</span></span>
+          </span>
+        </button>
+        <button class="tarot-card" type="button" data-tarot="world" aria-label="抽取第5张牌" aria-pressed="false">
+          <span class="tarot-card-inner">
+            <span class="tarot-card-back" aria-hidden="true">
+              <svg class="tarot-card-art" viewBox="0 0 100 150">
+                <path class="art-frame" d="M16 12h68v126H16z"/>
+                <path class="art-corner" d="M20 28c0-7 4-11 11-11m38 0c7 0 11 4 11 11M20 122c0 7 4 11 11 11m38 0c7 0 11-4 11-11"/>
+                <circle class="art-star" cx="50" cy="21" r="1.7"/><circle class="art-dot" cx="25" cy="39" r="1"/><circle class="art-dot" cx="75" cy="39" r="1"/>
+                <ellipse class="art-motif" cx="50" cy="75" rx="17" ry="27"/><ellipse class="art-detail" cx="50" cy="75" rx="8" ry="27"/>
+                <path class="art-detail" d="M24 75h52M50 48c-10 7-10 47 0 54m0-54c10 7 10 47 0 54"/>
+                <path class="art-motif" d="M50 53c-7 7-7 15 0 22 7 7 7 15 0 22"/>
+                <circle class="art-star" cx="50" cy="75" r="2"/><circle class="art-star" cx="31" cy="58" r="1.5"/><circle class="art-star" cx="69" cy="92" r="1.5"/>
+              </svg>
+              <span class="tarot-card-index">V</span>
+              <span class="tarot-card-label">世界</span>
+            </span>
+            <span class="tarot-card-front" aria-hidden="true"><span class="tarot-glyph">◎</span><span class="tarot-name">世界</span></span>
+          </span>
+        </button>
+        <button class="tarot-card" type="button" data-tarot="priestess" aria-label="抽取第6张牌" aria-pressed="false">
+          <span class="tarot-card-inner">
+            <span class="tarot-card-back" aria-hidden="true">
+              <svg class="tarot-card-art" viewBox="0 0 100 150">
+                <path class="art-frame" d="M16 12h68v126H16z"/>
+                <path class="art-corner" d="M20 28c0-7 4-11 11-11m38 0c7 0 11 4 11 11M20 122c0 7 4 11 11 11m38 0c7 0 11-4 11-11"/>
+                <circle class="art-star" cx="50" cy="21" r="1.7"/><circle class="art-dot" cx="25" cy="39" r="1"/><circle class="art-dot" cx="75" cy="39" r="1"/>
+                <path class="art-motif" d="M57 47a17 17 0 1 1-17-17 13 13 0 0 0 17 17Z"/>
+                <path class="art-detail" d="M35 64h30v38H35zM31 64h38M31 102h38M40 69v28m20-28v28"/>
+                <path class="art-motif" d="M50 56v8m-5-4h10M50 102v8m-5-4h10"/>
+                <circle class="art-star" cx="50" cy="74" r="2"/><circle class="art-dot" cx="27" cy="57" r="1.4"/><circle class="art-dot" cx="73" cy="57" r="1.4"/>
+              </svg>
+              <span class="tarot-card-index">VI</span>
+              <span class="tarot-card-label">女祭司</span>
+            </span>
+            <span class="tarot-card-front" aria-hidden="true"><span class="tarot-glyph">☾</span><span class="tarot-name">女祭司</span></span>
+          </span>
+        </button>
+      </div>
+      <p class="tarot-prompt">点击抽取</p>
+    </aside>
+
+    <main id="canvas-wrap">
+      <img id="cv-canvas" src="assets/ocean-gold.jpeg" alt="蓝金色海洋背景">
+      <section class="stage" id="top">
+    <canvas class="particle-field" id="particleCanvas" aria-hidden="true"></canvas>
+    <div class="sky-glow"></div>
+    <div class="wave-light light-one"></div>
+    <div class="wave-light light-two"></div>
+
+    <header class="masthead">
+      <nav aria-label="主要区域">
+        <button class="nav-key" type="button" data-scroll="profile">关于我</button>
+        <button class="nav-key" type="button" data-scroll="education">教育经历</button>
+        <button class="nav-key" type="button" data-scroll="experience">工作经历</button>
+        <button class="nav-key" type="button" data-scroll="honors">能力与荣誉</button>
+      </nav>
+      <div class="gramophone-wrap">
+        <button class="gramophone-player" type="button" id="soundButton" aria-label="点击播放音乐" aria-pressed="false">
+          <svg class="gramophone-art" viewBox="0 0 180 150" aria-hidden="true">
+            <ellipse cx="91" cy="140" rx="76" ry="7" fill="#071426" opacity=".55"/>
+            <path d="m22 96 119-9 22 12-72 26-84-17z" fill="#9b6749" stroke="#38241d" stroke-width="3" stroke-linejoin="round"/>
+            <path d="m22 96 69 22v26l-67-21z" fill="#80513a" stroke="#38241d" stroke-width="3" stroke-linejoin="round"/>
+            <path d="m91 118 72-19-1 24-71 21z" fill="#65412f" stroke="#38241d" stroke-width="3" stroke-linejoin="round"/>
+            <path d="m31 104 54 18v5l-54-18m66 9 57-16v5l-57 16" fill="none" stroke="#c18a61" stroke-width="2" opacity=".75"/>
+            <g class="gramophone-record">
+              <ellipse cx="91" cy="98" rx="39" ry="10" fill="#29262a" stroke="#372a21" stroke-width="2"/>
+              <ellipse cx="91" cy="98" rx="29" ry="7" fill="none" stroke="#877963" stroke-width="1"/>
+              <ellipse cx="91" cy="98" rx="20" ry="5" fill="none" stroke="#877963" stroke-width="1"/>
+              <path d="m91 90 4 7" stroke="#ddbf69" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="91" cy="98" r="3" fill="#dfc575"/>
+            </g>
+            <path d="M69 62c9 12 27 17 45 24 8 4 10 10 8 18" fill="none" stroke="#573d29" stroke-width="7" stroke-linecap="round"/>
+            <path d="M68 61c11 13 29 18 46 25" fill="none" stroke="#c59b50" stroke-width="3" stroke-linecap="round"/>
+            <path d="M122 91v12l-8 3" fill="none" stroke="#4b3525" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M68 65c-8 8-18 5-28-1C27 56 21 46 23 34 25 19 36 8 49 8c16 0 27 13 29 29 2 12-2 23-10 28Z" fill="#d5ad59" stroke="#46301f" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M28 34c12 2 24 9 37 21M35 17c7 12 17 24 29 35M48 10c3 15 9 29 17 42M64 13c-1 13 1 25 4 36M25 45c14-4 27-5 41-2M32 57c10-8 21-14 33-17" fill="none" stroke="#72552d" stroke-width="3" stroke-linecap="round"/>
+            <path d="M34 17c-5 7-7 14-7 21" fill="none" stroke="#fff0b0" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+          </svg>
+        </button>
+        <span class="music-hint" id="soundHint">点击播放音乐</span>
+      </div>
+    </header>
+
+    <section class="hero" id="profile">
+      <div class="hero-copy">
+        <p class="kicker">PERSONAL RESUME · 个人简历</p>
+        <h2>刘怡冉</h2>
+        <p class="subtitle">音乐教育 · 艺术科技 · 文创管理</p>
+        <div class="contact">
+          <a href="tel:18024927988">180 2492 7988</a>
+          <a href="mailto:yiranliu610@gmail.com">yiranliu610@gmail.com</a>
+        </div>
+      </div>
+
+      <div class="piano-shell" aria-label="可演奏钢琴">
+        <div class="piano-brand">
+          <span>LIU YIRAN</span>
+          <small>OCEAN EDITION</small>
+        </div>
+        <div class="piano-keyboard" id="pianoKeyboard"></div>
+        <div class="piano-instruction">
+          <span>按琴键探索简历</span>
+          <i></i>
+        </div>
+      </div>
+    </section>
+
+    <div class="scroll-cue" aria-hidden="true">
+      <span>SCROLL</span>
+      <i></i>
+    </div>
+      </section>
+      <canvas class="wave-box" id="waveCanvas" aria-hidden="true"></canvas>
+    </main>
+  </div>
+
+  <section class="resume-loop loop-container" aria-label="简历经历">
+    <aside class="loop-text-side">
+      <div class="loop-copy" id="loopCopy" aria-live="polite">
+        <p class="loop-tag" id="loopTag">EDUCATION</p>
+        <h2 class="loop-title" id="loopTitle">教育经历</h2>
+        <p class="loop-desc" id="loopDesc">艺术科技商业 · 硕士 / 音乐学（师范类） · 本科</p>
+      </div>
+    </aside>
+    <div class="loop-media-side">
+      <div class="project-item" data-tag="EDUCATION" data-title="教育经历" data-desc="艺术科技商业 · 硕士 / 音乐学（师范类） · 本科">
+    <article class="island island-education" id="education">
+      <header>
+        <span>01</span>
+        <p>EDUCATION</p>
+        <h2>教育经历</h2>
+      </header>
+      <div class="island-content">
+        <div class="education-card featured">
+          <time>2026.09 — 2027.07</time>
+          <h3>岭南大学</h3>
+          <p>艺术科技商业 · 硕士</p>
+          <ul>
+            <li>基础 AI 软件与代码工具</li>
+            <li>文创产业创新与 IP 商业化</li>
+            <li>文创项目管理能力</li>
+          </ul>
+          <b>ATB 创作竞赛奖</b>
+        </div>
+        <div class="education-card">
+          <time>2022.09 — 2025.06</time>
+          <h3>肇庆学院</h3>
+          <p>音乐学（师范类） · 本科</p>
+          <small>声乐演唱 ·钢琴基础·视唱练耳·合唱与指挥·音乐教学法·教育学·心理学</small>
+        </div>
+      </div>
+    </article>
+      </div>
+
+      <div class="project-item" data-tag="EXPERIENCE" data-title="工作经历" data-desc="班主任 / 英语、音乐教师 / 副班主任 / 托管任课教师">
+    <article class="island island-experience" id="experience">
+      <header>
+        <span>02</span>
+        <p>EXPERIENCE</p>
+        <h2>工作经历</h2>
+      </header>
+      <div class="timeline">
+        <section>
+          <time>2026.06<br><b>— 2026.09</b></time>
+          <div>
+            <h3>七艺文化艺术中心</h3>
+            <p>班主任</p>
+            <ul>
+              <li>作业辅导与错题讲解，制定个性化提升方案，作业按时完成率达 <strong>100%</strong></li>
+              <li>建立家校沟通机制，反馈学习进度与心理状态</li>
+              <li>维护课后托管秩序，培养自主学习习惯与专注力</li>
+            </ul>
+          </div>
+        </section>
+        <section>
+          <time>2025.09<br><b>— 2026.01</b></time>
+          <div>
+            <h3>广州从化江埔街中心小学</h3>
+            <p>英语、音乐教师 / 副班主任</p>
+            <ul>
+              <li>独立设计跨学科互动课堂，班级学科综合及格率达到 <strong>95%以上</strong></li>
+              <li>指导合唱与口风琴团排练，获得校园活动二等奖</li>
+              <li>协助花灯节节目录制、彩排及校园艺术展演</li>
+            </ul>
+          </div>
+        </section>
+        <section>
+          <time>2025.06</time>
+          <div>
+            <h3>校园夏令营</h3>
+            <p>托管任课教师</p>
+            <ul>
+              <li>负责安全看护与艺术拓展课程，托管期间全员安全无事故</li>
+              <li>设计节奏互动与音乐赏析特色课堂</li>
+              <li>统筹营地物资与结营展演筹备</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </article>
+      </div>
+
+      <div class="project-item" data-tag="HONORS" data-title="能力与荣誉" data-desc="教学设计与授课 / 课堂与班级管理 / 活动策划与执行 / 声乐与合唱指导">
+    <article class="island island-honors" id="honors">
+      <header>
+        <span>03</span>
+        <p>HONORS</p>
+        <h2>能力与荣誉</h2>
+      </header>
+      <div class="honor-layout">
+        <div class="skills">
+          <p><span>教学设计与授课</span></p>
+          <p><span>课堂与班级管理</span></p>
+          <p><span>活动策划与执行</span></p>
+          <p><span>声乐与合唱指导</span></p>
+        </div>
+        <div class="awards">
+          <p><b>01</b>普通话二级甲等证书</p>
+          <p><b>02</b>高中音乐教师资格证</p>
+          <p><b>03</b>合唱比赛一等奖</p>
+          <p><b>04</b>广东省优秀组织奖</p>
+        </div>
+      </div>
+    </article>
+      </div>
+    </div>
+  </section>
+
+  <footer id="contact">
+    <p>LIU YIRAN · PERSONAL RESUME</p>
+    <button type="button" id="backTop">回到海面 ↑</button>
+  </footer>
+
+  <nav class="piano-dock" aria-label="简历钢琴导航">
+    <button class="dock-key active" type="button" data-scroll="top" aria-current="location">
+      <span class="dock-note">C</span><span class="dock-label">关于我</span>
+    </button>
+    <span class="dock-sharp sharp-c" aria-hidden="true">C#</span>
+    <button class="dock-key" type="button" data-scroll="education">
+      <span class="dock-note">D</span><span class="dock-label">教育</span>
+    </button>
+    <span class="dock-sharp sharp-d" aria-hidden="true">D#</span>
+    <button class="dock-key" type="button" data-scroll="experience">
+      <span class="dock-note">E</span><span class="dock-label">经历</span>
+    </button>
+    <button class="dock-key" type="button" data-scroll="honors">
+      <span class="dock-note">F</span><span class="dock-label">荣誉</span>
+    </button>
+    <span class="dock-sharp sharp-f" aria-hidden="true">F#</span>
+    <button class="dock-key" type="button" data-scroll="contact">
+      <span class="dock-note">G</span><span class="dock-label">联系</span>
+    </button>
+  </nav>
+  <div class="page-progress" id="pageProgress" aria-hidden="true"></div>
+
+  <dialog class="luck-dialog" id="luckDialog" aria-labelledby="luckTitle" aria-describedby="luckMessage">
+    <div class="luck-dialog-content">
+      <span class="luck-badge" aria-hidden="true">GOOD LUCK</span>
+      <h2 id="luckTitle">今日指引</h2>
+      <p id="luckMessage">愿你心怀热爱、步履有光，努力都有回响，所行皆有好运！</p>
+      <button class="luck-close" id="closeLuckDialog" type="button">收下好运</button>
+    </div>
+  </dialog>
+
+  <script src="script.js"></script>
+</body>
 </html>
