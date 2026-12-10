@@ -1,0 +1,1320 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#030817">
+  <title>流星钢琴</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+        "PingFang SC", "Microsoft YaHei", sans-serif;
+      --ink: #e8f3ff;
+      --muted: #9db1ca;
+      --gold: #ffd982;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #030817;
+      color: var(--ink);
+    }
+
+    button { font: inherit; }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 70%, rgba(12, 49, 88, .52), transparent 58%),
+        linear-gradient(180deg, #071226 0%, #030817 100%);
+      isolation: isolate;
+    }
+
+    #camera {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      background: #030817;
+    }
+
+    .starfield {
+      position: absolute;
+      inset: 50% 0 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 11% 21%, rgba(222, 239, 255, .92) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 27% 58%, rgba(147, 206, 255, .78) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 44% 31%, rgba(255, 232, 181, .72) 0 1px, transparent 1.5px),
+        radial-gradient(circle at 63% 73%, rgba(188, 224, 255, .84) 0 1px, transparent 1.7px),
+        radial-gradient(circle at 79% 39%, rgba(233, 244, 255, .72) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 91% 69%, rgba(130, 195, 255, .66) 0 1px, transparent 1.5px),
+        radial-gradient(ellipse at 50% 55%, rgba(21, 65, 112, .42), rgba(3, 10, 30, .72) 70%);
+      background-size:
+        137px 121px,
+        173px 149px,
+        211px 187px,
+        157px 139px,
+        193px 167px,
+        241px 201px,
+        100% 100%;
+      opacity: .88;
+      mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.25) 16%, #000 48%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.25) 16%, #000 48%);
+    }
+
+    .tint {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(2, 8, 24, .58), rgba(4, 17, 38, .28) 45%, rgba(2, 7, 22, .42)),
+        rgba(3, 10, 30, .18);
+    }
+
+    #hands-canvas, #stars-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    #hands-canvas { z-index: 3; }
+    #stars-canvas { z-index: 4; }
+
+    .key-glow-line {
+      position: absolute;
+      left: 50%;
+      top: clamp(52px, 9vh, 82px);
+      width: min(900px, calc(100% - 28px));
+      height: 1px;
+      transform: translateX(-50%);
+      pointer-events: none;
+      z-index: 5;
+      opacity: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 224, 154, .78) 16%, rgba(255, 245, 210, .95) 50%, rgba(255, 224, 154, .78) 84%, transparent);
+      box-shadow: 0 0 12px rgba(255, 207, 109, .58);
+      transition: opacity .16s ease;
+    }
+
+    .key-glow-line.visible {
+      opacity: 1;
+    }
+
+    .topbar, .keys, .bottom, .welcome {
+      position: absolute;
+      z-index: 5;
+    }
+
+    .topbar {
+      inset: max(12px, env(safe-area-inset-top)) 18px auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .brand {
+      font-size: clamp(14px, 2vw, 18px);
+      font-weight: 650;
+      letter-spacing: .12em;
+      text-shadow: 0 2px 14px #000;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: min(60vw, 520px);
+      color: #d3e2f5;
+      font-size: 12px;
+      text-align: right;
+      text-shadow: 0 2px 12px #000;
+    }
+
+    .status-dot {
+      flex: 0 0 auto;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #8ca2bc;
+      box-shadow: 0 0 10px currentColor;
+    }
+
+    .status[data-state="ready"] .status-dot { background: #6de0c0; }
+    .status[data-state="error"] .status-dot { background: #ff8291; }
+
+    .keys {
+      top: clamp(52px, 9vh, 82px);
+      left: 50%;
+      width: min(900px, calc(100% - 28px));
+      transform: translateX(-50%);
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 2px;
+      padding: 7px 8px 10px;
+      border: 1px solid rgba(173, 205, 235, .24);
+      border-radius: 15px;
+      background: linear-gradient(180deg, #101725, #050913);
+      box-shadow:
+        0 16px 34px rgba(0, 0, 0, .48),
+        inset 0 1px rgba(255, 255, 255, .08);
+    }
+
+    .key {
+      position: relative;
+      min-width: 0;
+      min-height: clamp(76px, 13vh, 112px);
+      padding: 10px 4px 9px;
+      overflow: hidden;
+      border: 0;
+      border-radius: 0 0 8px 8px;
+      color: #263348;
+      text-align: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, .07), transparent 18%, transparent 82%, rgba(178, 207, 230, .08)),
+        linear-gradient(180deg, rgba(255, 255, 255, .56) 0%, rgba(244, 250, 255, .38) 42%, rgba(211, 231, 245, .22) 78%, rgba(175, 208, 232, .16) 100%);
+      box-shadow:
+        inset 0 1px rgba(255, 255, 255, .66),
+        inset 0 -6px 10px rgba(86, 129, 164, .12),
+        0 3px 0 rgba(108, 129, 149, .72),
+        0 6px 12px rgba(0, 0, 0, .42);
+      backdrop-filter: blur(10px) saturate(1.15);
+      transition: transform .12s ease, background .18s ease, box-shadow .15s ease;
+    }
+
+    .key::after {
+      content: "";
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      bottom: 5px;
+      height: 2px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, transparent, rgba(70, 107, 139, .24), transparent);
+    }
+
+    .key:hover {
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, .10), transparent 18%, transparent 82%, rgba(178, 207, 230, .10)),
+        linear-gradient(180deg, rgba(255, 255, 255, .66) 0%, rgba(244, 250, 255, .46) 42%, rgba(211, 231, 245, .28) 78%, rgba(175, 208, 232, .20) 100%);
+    }
+    .key:active, .key.pressed {
+      transform: translateY(4px);
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, .08), transparent 18%, transparent 82%, rgba(178, 207, 230, .09)),
+        linear-gradient(180deg, rgba(242, 249, 255, .52) 0%, rgba(201, 226, 244, .34) 52%, rgba(151, 194, 224, .24) 100%);
+      box-shadow:
+        inset 0 3px 12px rgba(57, 103, 139, .22),
+        0 1px 0 rgba(108, 129, 149, .72),
+        0 0 24px rgba(255, 207, 113, .42);
+    }
+
+    .key .note {
+      display: block;
+      color: #f5d38a;
+      font-size: clamp(17px, 2.3vw, 25px);
+      font-weight: 700;
+      line-height: 1.1;
+      text-shadow: 0 1px 4px rgba(60, 39, 8, .45), 0 0 10px rgba(255, 215, 130, .22);
+    }
+
+    .key .owner, .key .finger {
+      display: block;
+      margin-top: 5px;
+      color: #e8c873;
+      font-size: clamp(8px, 1.05vw, 11px);
+      line-height: 1.2;
+      white-space: nowrap;
+      text-shadow: 0 1px 3px rgba(45, 31, 8, .42);
+    }
+
+    .key .hotkey {
+      position: absolute;
+      top: 5px;
+      right: 7px;
+      color: rgba(245, 211, 138, .72);
+      font-size: 9px;
+      text-shadow: 0 1px 3px rgba(45, 31, 8, .42);
+    }
+
+    .shock {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 12px;
+      height: 12px;
+      border: 1px solid rgba(255, 225, 160, .95);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      animation: shock .55s ease-out forwards;
+    }
+
+    @keyframes shock {
+      to { width: 100px; height: 100px; opacity: 0; }
+    }
+
+    .bottom {
+      inset: auto 18px max(16px, env(safe-area-inset-bottom));
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 18px;
+      pointer-events: none;
+    }
+
+    .now-playing {
+      min-height: 48px;
+      text-shadow: 0 2px 14px #000;
+    }
+
+    .now-playing .label {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: .12em;
+    }
+
+    #current-note {
+      margin-top: 2px;
+      color: #ffe4a8;
+      font-size: clamp(20px, 3vw, 30px);
+      font-weight: 650;
+    }
+
+    #message {
+      max-width: min(620px, 62vw);
+      color: #c4d2e3;
+      font-size: 12px;
+      line-height: 1.5;
+      text-align: right;
+      text-shadow: 0 2px 12px #000;
+    }
+
+    .welcome {
+      left: 50%;
+      top: 57%;
+      width: min(430px, calc(100% - 36px));
+      transform: translate(-50%, -50%);
+      padding: 26px;
+      border: 1px solid rgba(151, 196, 238, .24);
+      border-radius: 18px;
+      text-align: center;
+      background: rgba(4, 14, 33, .78);
+      box-shadow: 0 18px 70px rgba(0,0,0,.42);
+      backdrop-filter: blur(14px);
+    }
+
+    .welcome h1 {
+      margin: 0 0 8px;
+      color: #fff1cc;
+      font-size: clamp(25px, 5vw, 37px);
+      font-weight: 650;
+      letter-spacing: .06em;
+    }
+
+    .welcome p {
+      margin: 0 auto 18px;
+      color: #bdcce0;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .primary {
+      min-height: 44px;
+      padding: 0 20px;
+      border: 1px solid rgba(255, 224, 161, .7);
+      border-radius: 999px;
+      color: #171522;
+      font-weight: 700;
+      cursor: pointer;
+      background: linear-gradient(135deg, #ffe9b2, #ffc96f);
+      box-shadow: 0 0 24px rgba(255, 198, 102, .2);
+      touch-action: manipulation;
+    }
+
+    .primary:disabled { opacity: .7; cursor: wait; }
+
+    .welcome .manual-note {
+      margin: 13px 0 0;
+      color: #8fa4bf;
+      font-size: 11px;
+    }
+
+    @media (max-width: 640px) {
+      .topbar { left: 12px; right: 12px; }
+      .keys { width: calc(100% - 16px); gap: 1px; padding: 5px 5px 8px; border-radius: 12px; }
+      .key { min-height: 74px; padding: 9px 2px 6px; border-radius: 0 0 6px 6px; }
+      .key .owner, .key .finger { margin-top: 4px; font-size: 8px; }
+      .key .hotkey { top: 3px; right: 4px; font-size: 8px; }
+      .bottom { left: 12px; right: 12px; bottom: max(11px, env(safe-area-inset-bottom)); }
+      #message { max-width: 58vw; font-size: 10px; }
+      .key-glow-line { width: calc(100% - 16px); }
+    }
+
+    @media (max-height: 460px) and (orientation: landscape) {
+      .topbar { top: 7px; }
+      .keys { top: 42px; }
+      .key { min-height: 62px; padding-top: 7px; }
+      .key .owner, .key .finger { margin-top: 2px; }
+      .bottom { bottom: 8px; }
+      .welcome { top: 59%; padding: 16px 22px; }
+      .welcome h1 { font-size: 24px; }
+      .welcome p { margin-bottom: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main id="stage">
+    <video id="camera" autoplay muted playsinline></video>
+    <div class="starfield" aria-hidden="true"></div>
+    <div class="tint"></div>
+    <canvas id="hands-canvas" aria-hidden="true"></canvas>
+    <canvas id="stars-canvas" aria-hidden="true"></canvas>
+    <div class="key-glow-line" id="key-glow-line" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="brand">流星钢琴</div>
+      <div id="status" class="status" data-state="idle" role="status" aria-live="polite">
+        <span class="status-dot"></span>
+        <span id="status-text">手动演奏可用</span>
+      </div>
+    </header>
+
+    <section class="keys" aria-label="八音琴键">
+      <button class="key" data-note="Do" data-side="left" data-finger="pinky" data-hz="261.63" aria-label="Do，左手小指，键盘 1">
+        <span class="hotkey">1</span><span class="note">Do</span><span class="owner">左手</span><span class="finger">小指</span>
+      </button>
+      <button class="key" data-note="Re" data-side="left" data-finger="ring" data-hz="293.66" aria-label="Re，左手无名指，键盘 2">
+        <span class="hotkey">2</span><span class="note">Re</span><span class="owner">左手</span><span class="finger">无名指</span>
+      </button>
+      <button class="key" data-note="Mi" data-side="left" data-finger="middle" data-hz="329.63" aria-label="Mi，左手中指，键盘 3">
+        <span class="hotkey">3</span><span class="note">Mi</span><span class="owner">左手</span><span class="finger">中指</span>
+      </button>
+      <button class="key" data-note="Fa" data-side="left" data-finger="index" data-hz="349.23" aria-label="Fa，左手食指，键盘 4">
+        <span class="hotkey">4</span><span class="note">Fa</span><span class="owner">左手</span><span class="finger">食指</span>
+      </button>
+      <button class="key" data-note="Sol" data-side="right" data-finger="index" data-hz="392.00" aria-label="Sol，右手食指，键盘 5">
+        <span class="hotkey">5</span><span class="note">Sol</span><span class="owner">右手</span><span class="finger">食指</span>
+      </button>
+      <button class="key" data-note="La" data-side="right" data-finger="middle" data-hz="440.00" aria-label="La，右手中指，键盘 6">
+        <span class="hotkey">6</span><span class="note">La</span><span class="owner">右手</span><span class="finger">中指</span>
+      </button>
+      <button class="key" data-note="Si" data-side="right" data-finger="ring" data-hz="493.88" aria-label="Si，右手无名指，键盘 7">
+        <span class="hotkey">7</span><span class="note">Si</span><span class="owner">右手</span><span class="finger">无名指</span>
+      </button>
+      <button class="key" data-note="Do′" data-side="right" data-finger="pinky" data-hz="523.25" aria-label="高音 Do，右手小指，键盘 8">
+        <span class="hotkey">8</span><span class="note">Do′</span><span class="owner">右手</span><span class="finger">小指</span>
+      </button>
+    </section>
+
+    <section class="welcome" id="welcome">
+      <h1>流星钢琴</h1>
+      <p>让指尖的轻轻相触，落成一颗流星。<br>也可以直接点击琴键，或按数字键 1–8 演奏。</p>
+      <button class="primary" id="start-camera">开启摄像头演奏</button>
+      <p class="manual-note">摄像头不可用时，仍可使用琴键、触摸或数字键。</p>
+    </section>
+
+    <footer class="bottom">
+      <div class="now-playing">
+        <div class="label">当前音符</div>
+        <div id="current-note">等待演奏</div>
+      </div>
+      <div id="message">拇指与目标手指捏合即可演奏 · 点击琴键或按 1–8 可试听</div>
+    </footer>
+  </main>
+
+  <script
+    src="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.js"
+    crossorigin="anonymous"
+    onload="window.Vision = window.Vision || { FilesetResolver: window.FilesetResolver, HandLandmarker: window.HandLandmarker }; window.__visionLoaded = true;"
+    onerror="window.__visionLoadError = true;">
+  </script>
+
+  <script type="module">
+    try {
+      const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js");
+      window.THREE = THREE;
+      window.dispatchEvent(new Event("three-ready"));
+    } catch (error) {
+      console.error("Three.js 加载失败：", error);
+      window.dispatchEvent(new Event("three-error"));
+    }
+  </script>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const $ = (selector) => document.querySelector(selector);
+      const video = $("#camera");
+      const handCanvas = $("#hands-canvas");
+      const handCtx = handCanvas.getContext("2d");
+      const status = $("#status");
+      const statusText = $("#status-text");
+      const message = $("#message");
+      const currentNote = $("#current-note");
+      const welcome = $("#welcome");
+      const startButton = $("#start-camera");
+      const keyButtons = [...document.querySelectorAll(".key")];
+      const keyGlowLine = $("#key-glow-line");
+
+      const fingerLandmarks = { thumb: 4, index: 8, middle: 12, ring: 16, pinky: 20 };
+      const noteByHand = {
+        left: { pinky: "Do", ring: "Re", middle: "Mi", index: "Fa" },
+        right: { index: "Sol", middle: "La", ring: "Si", pinky: "Do′" }
+      };
+      const connections = [
+        [0,1],[1,2],[2,3],[3,4], [0,5],[5,6],[6,7],[7,8],
+        [5,9],[9,10],[10,11],[11,12], [9,13],[13,14],[14,15],[15,16],
+        [13,17],[17,18],[18,19],[19,20], [0,17]
+      ];
+      const tracks = {
+        left: { candidate: null, since: 0, locked: null, releaseSince: 0, seen: 0 },
+        right: { candidate: null, since: 0, locked: null, releaseSince: 0, seen: 0 }
+      };
+
+      let handLandmarker = null;
+      let stream = null;
+      let lastDetection = 0;
+      let animationFrame = 0;
+      let threeScene = null;
+      let threeCamera = null;
+      let threeRenderer = null;
+      let starObjects = [];
+      let threeReady = false;
+      let warnedThree = false;
+      let pileCount = 0;
+      let settledCount = 0;
+      let burstActive = false;
+      let burstStarted = 0;
+
+      function setStatus(text, state = "idle") {
+        statusText.textContent = text;
+        status.dataset.state = state;
+      }
+
+      function setMessage(text) {
+        message.textContent = text;
+      }
+
+      function resizeCanvas(canvas, ctx) {
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        canvas.style.width = width + "px";
+        canvas.style.height = height + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function resizeHandCanvas() {
+        resizeCanvas(handCanvas, handCtx);
+      }
+
+      function resizeThree() {
+        if (!threeRenderer || !threeCamera) return;
+        threeCamera.left = 0;
+        threeCamera.right = window.innerWidth;
+        threeCamera.top = 0;
+        threeCamera.bottom = window.innerHeight;
+        threeCamera.updateProjectionMatrix();
+        threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        threeRenderer.setSize(window.innerWidth, window.innerHeight, false);
+      }
+
+      function initThree() {
+        if (threeReady || !window.THREE) return;
+        const THREE = window.THREE;
+        threeScene = new THREE.Scene();
+        threeCamera = new THREE.OrthographicCamera(
+          0, window.innerWidth, 0, window.innerHeight, -100, 100
+        );
+        threeCamera.position.z = 10;
+        threeRenderer = new THREE.WebGLRenderer({
+          canvas: $("#stars-canvas"),
+          alpha: true,
+          antialias: false,
+          powerPreference: "low-power"
+        });
+        threeRenderer.setClearColor(0x000000, 0);
+        resizeThree();
+        threeReady = true;
+        requestAnimationFrame(renderStars);
+      }
+
+      window.addEventListener("three-ready", initThree);
+      window.addEventListener("three-error", () => {
+        warnedThree = true;
+        setMessage("星星特效未能加载；琴键、摄像头演奏和声音仍可使用。");
+      });
+      window.addEventListener("resize", () => {
+        resizeHandCanvas();
+        resizeThree();
+      });
+      resizeHandCanvas();
+      if (window.THREE) initThree();
+
+      function disposeStar(item) {
+        threeScene.remove(item.star);
+        item.star.geometry.dispose();
+        item.star.material.dispose();
+        item.star.material.map?.dispose();
+        if (item.particles) {
+          threeScene.remove(item.particles);
+          item.particles.geometry.dispose();
+          item.particles.material.dispose();
+        }
+        if (item.trail) {
+          threeScene.remove(item.trail);
+          item.trail.geometry.dispose();
+          item.trail.material.dispose();
+        }
+      }
+
+      function makeStarTexture(THREE, style) {
+        const canvas = document.createElement("canvas");
+        canvas.width = 128;
+        canvas.height = 128;
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, 128, 128);
+
+        ctx.save();
+        ctx.translate(64, 64);
+        ctx.shadowColor = "rgba(255, 215, 117, .75)";
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        if (style === "round") {
+          ctx.moveTo(0, -54);
+          ctx.bezierCurveTo(10, -28, 20, -20, 43, -18);
+          ctx.bezierCurveTo(19, -8, 12, 8, 10, 34);
+          ctx.bezierCurveTo(0, 13, -14, 6, -39, 7);
+          ctx.bezierCurveTo(-17, -5, -9, -22, 0, -54);
+        } else if (style === "wink") {
+          ctx.moveTo(0, -56);
+          ctx.lineTo(15, -21);
+          ctx.lineTo(52, -40);
+          ctx.lineTo(32, -4);
+          ctx.lineTo(57, 13);
+          ctx.lineTo(18, 15);
+          ctx.lineTo(19, 52);
+          ctx.lineTo(0, 20);
+          ctx.lineTo(-21, 52);
+          ctx.lineTo(-18, 15);
+          ctx.lineTo(-57, 13);
+          ctx.lineTo(-32, -4);
+          ctx.lineTo(-52, -40);
+          ctx.lineTo(-15, -21);
+        } else if (style === "hat") {
+          ctx.moveTo(0, -44);
+          ctx.lineTo(17, -12);
+          ctx.lineTo(50, -9);
+          ctx.lineTo(24, 15);
+          ctx.lineTo(33, 48);
+          ctx.lineTo(0, 31);
+          ctx.lineTo(-33, 48);
+          ctx.lineTo(-24, 15);
+          ctx.lineTo(-50, -9);
+          ctx.lineTo(-17, -12);
+        } else if (style === "fly") {
+          ctx.moveTo(4, -54);
+          ctx.lineTo(18, -20);
+          ctx.lineTo(50, -31);
+          ctx.lineTo(30, -2);
+          ctx.lineTo(54, 15);
+          ctx.lineTo(17, 15);
+          ctx.lineTo(11, 49);
+          ctx.lineTo(-5, 18);
+          ctx.lineTo(-39, 32);
+          ctx.lineTo(-22, 1);
+          ctx.lineTo(-54, -14);
+          ctx.lineTo(-20, -20);
+        } else {
+          ctx.moveTo(0, -54);
+          ctx.lineTo(14, -21);
+          ctx.lineTo(50, -19);
+          ctx.lineTo(21, 5);
+          ctx.lineTo(31, 40);
+          ctx.lineTo(0, 21);
+          ctx.lineTo(-31, 40);
+          ctx.lineTo(-21, 5);
+          ctx.lineTo(-50, -19);
+          ctx.lineTo(-14, -21);
+        }
+        ctx.closePath();
+        ctx.fillStyle = "#FFD778";
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#FFF2BC";
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        if (style === "hat") {
+          ctx.beginPath();
+          ctx.moveTo(-29, -43);
+          ctx.quadraticCurveTo(0, -68, 29, -43);
+          ctx.lineTo(24, -34);
+          ctx.lineTo(-24, -34);
+          ctx.closePath();
+          ctx.fillStyle = "#70C7E8";
+          ctx.fill();
+          ctx.strokeStyle = "#D9F5FF";
+          ctx.stroke();
+        }
+
+        if (style === "fly") {
+          ctx.beginPath();
+          ctx.moveTo(-48, -35);
+          ctx.quadraticCurveTo(-30, -48, -14, -40);
+          ctx.strokeStyle = "#A8E0FF";
+          ctx.lineWidth = 4;
+          ctx.lineCap = "round";
+          ctx.stroke();
+        }
+
+        if (style === "round") {
+          ctx.fillStyle = "#633D20";
+          ctx.beginPath();
+          ctx.arc(-11, -6, 4, 0, Math.PI * 2);
+          ctx.arc(11, -6, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(-10, 8);
+          ctx.quadraticCurveTo(0, 17, 10, 8);
+          ctx.strokeStyle = "#9A5C2B";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        } else if (style === "wink") {
+          ctx.strokeStyle = "#633D20";
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(-18, -8);
+          ctx.quadraticCurveTo(-10, -15, -3, -8);
+          ctx.moveTo(4, -8);
+          ctx.quadraticCurveTo(12, -15, 20, -8);
+          ctx.moveTo(-9, 8);
+          ctx.quadraticCurveTo(0, 17, 10, 8);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = "#633D20";
+          ctx.beginPath();
+          ctx.arc(-11, -6, 4, 0, Math.PI * 2);
+          ctx.arc(11, -6, 4, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(-10, 8);
+          ctx.quadraticCurveTo(0, 16, 10, 8);
+          ctx.strokeStyle = "#9A5C2B";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        }
+
+        if (style === "moon") {
+          ctx.beginPath();
+          ctx.arc(0, -1, 15, 0, Math.PI * 2);
+          ctx.fillStyle = "#FFF6D1";
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(7, -7, 15, 0, Math.PI * 2);
+          ctx.fillStyle = "#FFD778";
+          ctx.fill();
+        }
+
+        ctx.restore();
+        const texture = new THREE.CanvasTexture(canvas);
+        texture.colorSpace = THREE.SRGBColorSpace;
+        return texture;
+      }
+
+      function spawnStar(button) {
+        if (!threeReady || !threeScene || !window.THREE) {
+          if (!warnedThree) {
+            warnedThree = true;
+            setMessage("星星特效正在加载；音符已触发。");
+          }
+          return;
+        }
+
+        const THREE = window.THREE;
+        const rect = button.getBoundingClientRect();
+        const x = rect.left + rect.width / 2;
+        const y = rect.bottom + 12;
+        const started = performance.now();
+        const deferred = burstActive;
+        const drops = [
+          { style: "round", scale: .72, xOffset: -18, fallSpeed: 390 },
+          { style: "wink", scale: .68, xOffset: -12, fallSpeed: 410 },
+          { style: "hat", scale: .74, xOffset: -6, fallSpeed: 375 },
+          { style: "fly", scale: .70, xOffset: 0, fallSpeed: 430 },
+          { style: "moon", scale: .66, xOffset: 6, fallSpeed: 395 },
+          { style: "round", scale: .62, xOffset: 12, fallSpeed: 420 },
+          { style: "wink", scale: .70, xOffset: 18, fallSpeed: 385 },
+          { style: "hat", scale: .64, xOffset: 24, fallSpeed: 405 }
+        ];
+
+        for (const drop of drops) {
+          const texture = makeStarTexture(THREE, drop.style);
+          const starMaterial = new THREE.MeshBasicMaterial({
+            map: texture,
+            transparent: true,
+            opacity: 0,
+            depthWrite: false,
+            side: THREE.DoubleSide
+          });
+          const star = new THREE.Mesh(new THREE.PlaneGeometry(72 * drop.scale, 72 * drop.scale), starMaterial);
+          star.renderOrder = 3;
+          star.position.set(x + drop.xOffset, y, 2);
+          star.scale.setScalar(.2);
+          threeScene.add(star);
+
+          starObjects.push({
+            star,
+            particles: null,
+            trail: null,
+            started,
+            originX: x + drop.xOffset,
+            originY: y,
+            xOffset: drop.xOffset,
+            scale: drop.scale,
+            fallSpeed: drop.fallSpeed,
+            pileSlot: deferred ? -1 : pileCount++,
+            pileX: deferred ? 0 : (Math.random() - .5) * 54,
+            pileY: deferred ? 0 : (Math.random() - .5) * 18,
+            pileRotation: deferred ? 0 : (Math.random() - .5) * .55,
+            fallMode: Math.random() < .68 ? "vertical" : "scatter",
+            drift: (Math.random() - .5) * 78,
+            spin: (Math.random() - .5) * .075,
+            fallVariation: .94 + Math.random() * .12,
+            settled: false,
+            deferred
+          });
+        }
+      }
+
+      function renderStars(now) {
+        if (!threeReady || !threeRenderer) return;
+        const keep = [];
+        const burstAge = burstActive ? (now - burstStarted) / 1000 : 0;
+        let burstComplete = burstActive && burstAge >= 1.15;
+
+        for (const item of starObjects) {
+          if (item.deferred) {
+            keep.push(item);
+            continue;
+          }
+
+          if (burstComplete) {
+            disposeStar(item);
+            continue;
+          }
+
+          if (burstActive) {
+            if (!item.bursting) {
+              item.bursting = true;
+              const count = 54;
+              const positions = new Float32Array(count * 3);
+              const velocities = new Float32Array(count * 3);
+              for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 42 + Math.random() * 112;
+                positions[i * 3] = (Math.random() - .5) * 12;
+                positions[i * 3 + 1] = (Math.random() - .5) * 12;
+                velocities[i * 3] = Math.cos(angle) * speed;
+                velocities[i * 3 + 1] = Math.sin(angle) * speed;
+              }
+              const particleGeometry = new THREE.BufferGeometry();
+              particleGeometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+              const particleMaterial = new THREE.PointsMaterial({
+                color: 0xffd994,
+                size: 2.1,
+                transparent: true,
+                opacity: 0,
+                depthWrite: false,
+                sizeAttenuation: false
+              });
+              item.particles = new THREE.Points(particleGeometry, particleMaterial);
+              item.particles.renderOrder = 1;
+              item.particles.position.set(item.star.position.x, item.star.position.y, 1);
+              item.positions = positions;
+              item.velocities = velocities;
+              threeScene.add(item.particles);
+            }
+            item.star.material.opacity = Math.max(0, 1 - burstAge / .82);
+            item.star.rotation.z += .045;
+            item.particles.material.opacity = Math.max(0, 1 - burstAge / 1.15);
+            const attribute = item.particles.geometry.attributes.position;
+            for (let i = 0; i < item.positions.length / 3; i++) {
+              const j = i * 3;
+              const t = Math.min(burstAge, 1.15);
+              attribute.array[j] = item.positions[j] + item.velocities[j] * t;
+              attribute.array[j + 1] = item.positions[j + 1] + item.velocities[j + 1] * t + 34 * t * t;
+            }
+            attribute.needsUpdate = true;
+            keep.push(item);
+            continue;
+          }
+
+          const age = (now - item.started) / 1000;
+          const floorY = window.innerHeight - 36;
+          const pileWidth = window.innerWidth * .88;
+          const targetX = window.innerWidth / 2 + (item.pileSlot * 47 % pileWidth) - pileWidth / 2 + item.pileX;
+          const targetY = floorY + item.pileY;
+          item.star.position.x += (targetX - item.star.position.x) * .065;
+
+          if (!item.settled) {
+            if (!item.trail) {
+              const count = 120;
+              const positions = new Float32Array(count * 3);
+              for (let i = 0; i < count; i++) {
+                const trailLength = Math.pow(Math.random(), .7) * 210;
+                const spread = (1 - trailLength / 210) * 12 + 3;
+                const directionX = item.fallMode === "scatter" ? item.drift : 0;
+                const directionY = item.fallSpeed * item.fallVariation;
+                const length = Math.hypot(directionX, directionY);
+                const unitX = directionX / length;
+                const unitY = directionY / length;
+                const perpendicularX = -unitY;
+                const perpendicularY = unitX;
+                positions[i * 3] =
+                  -unitX * trailLength + perpendicularX * (Math.random() - .5) * spread;
+                positions[i * 3 + 1] =
+                  -unitY * trailLength + perpendicularY * (Math.random() - .5) * spread;
+                positions[i * 3 + 2] = -.2;
+              }
+              const geometry = new THREE.BufferGeometry();
+              geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+              const material = new THREE.PointsMaterial({
+                color: 0xffd994,
+                size: 2.1,
+                transparent: true,
+                opacity: .82,
+                depthWrite: false,
+                sizeAttenuation: false
+              });
+              item.trail = new THREE.Points(geometry, material);
+              item.trail.renderOrder = 0;
+              item.trail.position.set(item.star.position.x, item.star.position.y - 18, 0);
+              item.trail.material.opacity = 0;
+              threeScene.add(item.trail);
+            }
+
+            item.star.position.y += item.fallSpeed * item.fallVariation / 60;
+            if (item.fallMode === "scatter") {
+              item.star.position.x += item.drift / 60;
+            }
+            item.trail.position.set(item.star.position.x, item.star.position.y - 18, 0);
+            item.trail.material.opacity = Math.min(.82, Math.max(0, (age - .12) * 2.6));
+            item.trail.rotation.z = 0;
+            item.trail.visible = item.star.position.y > item.originY + 10;
+            if (item.star.position.y >= targetY) {
+              item.star.position.y = targetY;
+              item.settled = true;
+              item.trail.material.opacity = 0;
+              threeScene.remove(item.trail);
+              item.trail.geometry.dispose();
+              item.trail.material.dispose();
+              item.trail = null;
+              item.trailScale = 1;
+              settledCount++;
+              if (settledCount >= 45) {
+                burstActive = true;
+                burstStarted = now;
+                burstComplete = false;
+              }
+            }
+          }
+
+          item.star.rotation.z += item.spin;
+          if (item.settled) item.star.rotation.z += item.pileRotation * .025;
+          const scale = age < .16 ? .2 + (age / .16) * .8 : item.scale;
+          item.star.scale.setScalar(scale);
+          item.star.material.opacity = 1;
+          keep.push(item);
+        }
+
+        if (burstComplete) {
+          burstActive = false;
+          burstStarted = 0;
+          pileCount = 0;
+          settledCount = 0;
+          for (const item of keep) {
+            if (!item.deferred) continue;
+            item.deferred = false;
+            item.started = now;
+            item.pileSlot = pileCount++;
+            item.settled = false;
+            item.bursting = false;
+            item.trail = null;
+            item.trailScale = 1;
+            item.pileX = (Math.random() - .5) * 54;
+            item.pileY = (Math.random() - .5) * 18;
+            item.pileRotation = (Math.random() - .5) * .55;
+            item.fallMode = Math.random() < .68 ? "vertical" : "scatter";
+            item.drift = (Math.random() - .5) * 78;
+            item.spin = (Math.random() - .5) * .075;
+            item.fallVariation = .94 + Math.random() * .12;
+            item.star.position.set(item.originX, item.originY, 0);
+            item.star.material.opacity = 0;
+          }
+        }
+
+        starObjects = keep;
+        threeRenderer.render(threeScene, threeCamera);
+        requestAnimationFrame(renderStars);
+      }
+
+      let audioContext = null;
+      let masterGain = null;
+
+      function ensureAudio() {
+        try {
+          if (!audioContext) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) throw new Error("此浏览器不支持 Web Audio");
+            audioContext = new AudioContextClass();
+            masterGain = audioContext.createGain();
+            masterGain.gain.value = .42;
+            masterGain.connect(audioContext.destination);
+          }
+          if (audioContext.state === "suspended") {
+            audioContext.resume().catch((error) => {
+              console.error("音频恢复失败：", error);
+              setMessage("声音无法启动；请检查浏览器音频权限，琴键与流星动画仍可使用。");
+            });
+          }
+          return true;
+        } catch (error) {
+          console.error("音频启动失败：", error);
+          setMessage("声音无法启动；请检查浏览器音频权限，琴键与流星动画仍可使用。");
+          return false;
+        }
+      }
+
+      function playTone(frequency) {
+        if (!ensureAudio()) return;
+        const now = audioContext.currentTime;
+        const voice = audioContext.createGain();
+        voice.gain.setValueAtTime(.0001, now);
+        voice.gain.exponentialRampToValueAtTime(.24, now + .018);
+        voice.gain.exponentialRampToValueAtTime(.085, now + .28);
+        voice.gain.exponentialRampToValueAtTime(.0001, now + 1.65);
+        voice.connect(masterGain);
+
+        [[1, .72], [2, .16], [3, .045]].forEach(([multiple, level]) => {
+          const oscillator = audioContext.createOscillator();
+          const partialGain = audioContext.createGain();
+          oscillator.type = multiple === 1 ? "sine" : "triangle";
+          oscillator.frequency.value = frequency * multiple;
+          partialGain.gain.value = level;
+          oscillator.connect(partialGain);
+          partialGain.connect(voice);
+          oscillator.start(now);
+          oscillator.stop(now + 1.7);
+          oscillator.addEventListener("ended", () => {
+            oscillator.disconnect();
+            partialGain.disconnect();
+          }, { once: true });
+        });
+
+        setTimeout(() => voice.disconnect(), 1900);
+      }
+
+      function trigger(button) {
+        button.classList.remove("pressed");
+        void button.offsetWidth;
+        button.classList.add("pressed");
+        setTimeout(() => button.classList.remove("pressed"), 180);
+
+        const shock = document.createElement("span");
+        shock.className = "shock";
+        button.appendChild(shock);
+        shock.addEventListener("animationend", () => shock.remove(), { once: true });
+
+        currentNote.textContent = button.dataset.note;
+        const glowY = button.getBoundingClientRect().bottom + 12;
+        keyGlowLine.style.top = glowY + "px";
+        keyGlowLine.classList.add("visible");
+        clearTimeout(trigger.glowTimer);
+        trigger.glowTimer = setTimeout(() => keyGlowLine.classList.remove("visible"), 320);
+        spawnStar(button);
+        playTone(Number(button.dataset.hz));
+      }
+
+      keyButtons.forEach((button) => {
+        button.addEventListener("pointerdown", (event) => {
+          event.preventDefault();
+          trigger(button);
+        });
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+        const index = Number(event.key) - 1;
+        if (index >= 0 && index < keyButtons.length) {
+          event.preventDefault();
+          trigger(keyButtons[index]);
+        }
+      });
+
+      function handScale(landmarks) {
+        const wrist = landmarks[0];
+        const middleBase = landmarks[9];
+        return Math.max(Math.hypot(wrist.x - middleBase.x, wrist.y - middleBase.y), .001);
+      }
+
+      function distance(a, b) {
+        return Math.hypot(a.x - b.x, a.y - b.y);
+      }
+
+      function detectPinch(side, landmarks, now) {
+        const track = tracks[side];
+        track.seen = now;
+        const thumb = landmarks[4];
+        const scale = handScale(landmarks);
+        const ratios = {};
+
+        for (const finger of Object.keys(noteByHand[side])) {
+          ratios[finger] = distance(thumb, landmarks[fingerLandmarks[finger]]) / scale;
+        }
+
+        if (track.locked) {
+          if (ratios[track.locked] > .48) {
+            if (!track.releaseSince) track.releaseSince = now;
+            if (now - track.releaseSince >= 80) {
+              track.locked = null;
+              track.releaseSince = 0;
+              track.candidate = null;
+            }
+          } else {
+            track.releaseSince = 0;
+          }
+          return;
+        }
+
+        let closest = null;
+        let closestRatio = .30;
+        for (const [finger, ratio] of Object.entries(ratios)) {
+          if (ratio < closestRatio) {
+            closest = finger;
+            closestRatio = ratio;
+          }
+        }
+
+        if (!closest) {
+          track.candidate = null;
+          track.since = 0;
+          return;
+        }
+
+        if (track.candidate !== closest) {
+          track.candidate = closest;
+          track.since = now;
+          return;
+        }
+
+        if (now - track.since >= 65) {
+          const button = keyButtons.find((key) =>
+            key.dataset.side === side && key.dataset.finger === closest
+          );
+          if (button) trigger(button);
+          track.locked = closest;
+          track.releaseSince = 0;
+        }
+      }
+
+      function videoPoint(landmark) {
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        const videoWidth = video.videoWidth || width;
+        const videoHeight = video.videoHeight || height;
+        const scale = Math.max(width / videoWidth, height / videoHeight);
+        const offsetX = (width - videoWidth * scale) / 2;
+        const offsetY = (height - videoHeight * scale) / 2;
+        return {
+          x: width - (landmark.x * videoWidth * scale + offsetX),
+          y: landmark.y * videoHeight * scale + offsetY
+        };
+      }
+
+      function drawHand(landmarks, side) {
+        handCtx.lineWidth = 2;
+        handCtx.strokeStyle = "rgba(130, 205, 255, .58)";
+        handCtx.fillStyle = "rgba(174, 226, 255, .78)";
+
+        for (const [a, b] of connections) {
+          const p1 = videoPoint(landmarks[a]);
+          const p2 = videoPoint(landmarks[b]);
+          handCtx.beginPath();
+          handCtx.moveTo(p1.x, p1.y);
+          handCtx.lineTo(p2.x, p2.y);
+          handCtx.stroke();
+        }
+
+        for (const finger of Object.keys(fingerLandmarks)) {
+          const point = videoPoint(landmarks[fingerLandmarks[finger]]);
+          const note = noteByHand[side][finger];
+
+          handCtx.beginPath();
+          handCtx.arc(point.x, point.y, finger === "thumb" ? 5 : 7, 0, Math.PI * 2);
+          handCtx.fill();
+
+          handCtx.beginPath();
+          handCtx.arc(point.x, point.y, 12, 0, Math.PI * 2);
+          handCtx.strokeStyle = "rgba(140, 216, 255, .64)";
+          handCtx.stroke();
+
+          if (note) {
+            handCtx.font = "600 12px system-ui, sans-serif";
+            handCtx.textAlign = "center";
+            handCtx.fillStyle = "rgba(240, 248, 255, .95)";
+            handCtx.fillText(note, point.x, point.y - 17);
+          }
+        }
+      }
+
+      function processHands(result, now) {
+        handCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        const landmarksList = result.landmarks || [];
+        const handednessList = result.handednesses || result.handedness || [];
+        const seenSides = new Set();
+
+        landmarksList.forEach((landmarks, index) => {
+          const category = handednessList[index] && handednessList[index][0];
+          const label = category && (category.categoryName || category.displayName);
+          if (label !== "Left" && label !== "Right") return;
+
+          const side = label.toLowerCase();
+          seenSides.add(side);
+          drawHand(landmarks, side);
+          detectPinch(side, landmarks, now);
+        });
+
+        for (const side of ["left", "right"]) {
+          const track = tracks[side];
+          if (!seenSides.has(side) && now - track.seen > 120) {
+            track.candidate = null;
+            track.since = 0;
+            track.locked = null;
+            track.releaseSince = 0;
+          }
+        }
+      }
+
+      async function cameraLoop() {
+        if (!handLandmarker || video.readyState < 2) {
+          animationFrame = requestAnimationFrame(cameraLoop);
+          return;
+        }
+        const now = performance.now();
+        if (now - lastDetection >= 33) {
+          lastDetection = now;
+          try {
+            const result = handLandmarker.detectForVideo(video, now);
+            processHands(result, now);
+          } catch (error) {
+            console.error("手部识别失败：", error);
+            setStatus("手部识别中断，可继续手动演奏", "error");
+            setMessage("手部识别发生错误；请刷新页面重试，或点击琴键继续演奏。");
+            handLandmarker = null;
+            handCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          }
+        }
+        animationFrame = requestAnimationFrame(cameraLoop);
+      }
+
+      async function loadHandLandmarker() {
+        const Vision = window.Vision;
+        if (!Vision || !Vision.FilesetResolver || !Vision.HandLandmarker) {
+          throw new Error("MediaPipe CDN 未加载或未提供 HandLandmarker。");
+        }
+
+        const fileset = await Vision.FilesetResolver.forVisionTasks(
+          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm"
+        );
+        const options = {
+          baseOptions: {
+            modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+            delegate: "CPU"
+          },
+          runningMode: "VIDEO",
+          numHands: 2,
+          minHandDetectionConfidence: .55,
+          minHandPresenceConfidence: .5,
+          minTrackingConfidence: .5
+        };
+
+        return Vision.HandLandmarker.createFromOptions(fileset, options);
+      }
+
+      startButton.addEventListener("click", async () => {
+        startButton.disabled = true;
+        startButton.textContent = "正在开启…";
+        ensureAudio();
+
+        try {
+          if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+            throw new Error("摄像头需要在 localhost 或 HTTPS 安全环境中运行。");
+          }
+          if (window.__visionLoadError) {
+            throw new Error("MediaPipe CDN 加载失败，请检查网络后刷新页面。");
+          }
+
+          setStatus("正在请求摄像头权限…");
+          stream = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: {
+              facingMode: "user",
+              width: { ideal: 1280 },
+              height: { ideal: 720 },
+              aspectRatio: { ideal: 16 / 9 }
+            }
+          });
+          video.srcObject = stream;
+          await video.play();
+
+          setStatus("正在加载手部识别模型…");
+          handLandmarker = await loadHandLandmarker();
+          welcome.hidden = true;
+          setStatus("摄像头已就绪 · 展示双手并捏合", "ready");
+          setMessage("左右手各自对应琴键；拇指与目标指尖捏合发音，松开后可再次触发。");
+          cancelAnimationFrame(animationFrame);
+          cameraLoop();
+        } catch (error) {
+          console.error("摄像头或模型启动失败：", error);
+          const detail = error && error.message ? error.message : "无法启动摄像头或手部识别。";
+          setStatus("摄像头演奏不可用 · 手动模式可用", "error");
+          setMessage(detail + " 点击琴键、触摸或按数字键 1–8 仍可演奏。");
+          startButton.disabled = false;
+          startButton.textContent = "重试摄像头演奏";
+        }
+      });
+
+      window.addEventListener("beforeunload", () => {
+        cancelAnimationFrame(animationFrame);
+        if (stream) stream.getTracks().forEach((track) => track.stop());
+        if (handLandmarker && typeof handLandmarker.close === "function") handLandmarker.close();
+        for (const item of starObjects) disposeStar(item);
+        if (threeRenderer) threeRenderer.dispose();
+        if (audioContext) audioContext.close();
+      });
+    })();
+  </script>
+</body>
+</html>

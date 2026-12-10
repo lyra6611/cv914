@@ -780,6 +780,61 @@ button, a { font: inherit; }
 .awards p { display: grid; grid-template-columns: 42px 1fr; align-items: center; margin: 0; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.12); font-size: 12px; }
 .awards b { color: #C4AD79; font-family: Georgia, serif; font-size: 10px; }
 
+.meteor-piano-page {
+  min-height: 100vh;
+  padding: clamp(28px, 5vw, 72px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 24px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(54,136,216,.22), transparent 42%),
+    radial-gradient(circle at 80% 78%, rgba(217,178,91,.16), transparent 38%),
+    #030817;
+}
+.meteor-piano-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+}
+.meteor-piano-heading p {
+  margin: 0 0 8px;
+  color: #d9b25b;
+  font-size: 10px;
+  letter-spacing: .22em;
+}
+.meteor-piano-heading h2 {
+  margin: 0;
+  color: #f8fafc;
+  font-size: clamp(32px, 5vw, 58px);
+  letter-spacing: .08em;
+}
+.meteor-piano-heading a {
+  padding: 10px 16px;
+  border: 1px solid rgba(217,178,91,.72);
+  border-radius: 999px;
+  color: #f1d789;
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-decoration: none;
+}
+.meteor-piano-frame {
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid rgba(217,178,91,.42);
+  border-radius: 18px;
+  background: #030817;
+  box-shadow: 0 24px 70px rgba(0,0,0,.38), 0 0 40px rgba(54,136,216,.12);
+}
+.meteor-piano-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 620px;
+  border: 0;
+  background: #030817;
+}
+
 footer {
   height: 72px;
   margin-bottom: 96px;
@@ -894,6 +949,9 @@ footer button { border: 0; background: transparent; color: #d7e4ea; cursor: poin
   .timeline section { grid-template-columns: 82px 1fr; }
   .honor-layout { grid-template-columns: 1fr; gap: 20px; }
   .island-honors { padding: 34px 22px; }
+  .meteor-piano-page { min-height: 80vh; padding: 24px 16px; }
+  .meteor-piano-heading { align-items: start; flex-direction: column; }
+  .meteor-piano-frame iframe { min-height: 520px; }
   footer { height: 62px; margin-bottom: 88px; }
   .piano-dock {
     bottom: 8px;
