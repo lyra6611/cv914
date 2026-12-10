@@ -445,10 +445,6 @@ document.querySelectorAll("[data-scroll]").forEach((button) => {
   });
 });
 
-document.querySelector("#backTop")?.addEventListener("click", () => {
-  window.scrollTo({ top: 0, behavior: "smooth" });
-});
-
 document.querySelector("#printButton")?.addEventListener("click", () => window.print());
 
 const revealTargets = document.querySelectorAll(".island");
